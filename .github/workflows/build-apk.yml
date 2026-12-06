@@ -1,1 +1,45 @@
 
+name: MAMET AI APK Builder
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MAMET_AI_Android_Starter.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java Setup
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle Setup
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android Project
+        run: |
+          ls -lah
+          test -f MAMET_AI_Android_Starter.zip
+          unzip -o MAMET_AI_Android_Starter.zip
+          find . -name settings.gradle -o -name settings.gradle.kts
+          
+      - name: Build APK
+        run: |
+          gradle -p MAMET_AI_Android assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAMET-AI-APK
+          path: MAMET_AI_Android/app/build/outputs/apk/debug/app-debug.apk
